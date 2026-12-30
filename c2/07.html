@@ -87,7 +87,7 @@ const can='speechSynthesis' in window;if(!can){$('#nosay').hidden=false;$$('.say
 let yG=0,yT=null,yE=null;const yMark=e=>{if(yE)yE.classList.remove('yomi');yE=e;if(e)e.classList.add('yomi')};
 const yStop=()=>{yG++;clearTimeout(yT);yMark(null);if(can)speechSynthesis.cancel()};
 const yBlock=n=>{let e=n.parentElement;const c=e.closest('label.ch');if(c)return c;while(/^(inline|ruby|contents)/.test(getComputedStyle(e).display)&&e.parentElement)e=e.parentElement;return e};
-const yText=t=>t.replace(/\s+/g,' ').replace(/情報[IⅠ]/g,'情報いち').replace(/(\d)\s*〜\s*(?=\d)/g,'$1から').replace(/((?:予想|問)\d+)\s+/g,'$1。').replace(/→/g,'、').replace(/[｜／]/g,'、').replace(/[「」『』●■□▶]/g,' ').trim();
+const yText=t=>t.replace(/\s+/g,' ').replace(/情報[IⅠ]/g,'情報いち').replace(/進め方/g,'進めかた').replace(/各行/g,'かくぎょう').replace(/(\d)\s*〜\s*(?=\d)/g,'$1から').replace(/((?:予想|問)\d+)\s+/g,'$1。').replace(/→/g,'、').replace(/[｜／]/g,'、').replace(/[「」『』●■□▶]/g,' ').trim();
 const yParts=el=>{const L=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.data.trim()||n.parentElement.closest('rt,rp,svg,button,textarea,select,script,style,.sr,[hidden]'))continue;
   const b=yBlock(n);if(!b.getClientRects().length)continue;const l=L[L.length-1];const t=n.data+(n.parentElement.closest('.mk')?'、':'');if(l&&l.b===b)l.t+=t;else L.push({b,t})}
  const R=[];L.forEach(({b,t})=>{const g=/^H\d$/.test(b.tagName)?700:/^T[DH]$/.test(b.tagName)?300:b.matches('.ch,legend,li')?600:500;
