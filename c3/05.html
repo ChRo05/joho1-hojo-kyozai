@@ -99,9 +99,13 @@ const can='speechSynthesis' in window;if(!can){$('#nosay').hidden=false;$$('.say
 let yG=0,yT=null,yE=null;const yMark=e=>{if(yE)yE.classList.remove('yomi');yE=e;if(e)e.classList.add('yomi')};
 const yStop=()=>{yG++;clearTimeout(yT);yMark(null);if(can)speechSynthesis.cancel()};
 const yBlock=n=>{let e=n.parentElement;const c=e.closest('label.ch');if(c)return c;while(/^(inline|ruby|contents)/.test(getComputedStyle(e).display)&&e.parentElement)e=e.parentElement;return e};
-const yText=t=>t.replace(/\s+/g,' ').replace(/情報[IⅠ]/g,'情報いち').replace(/(\d)\s*〜\s*(?=\d)/g,'$1から').replace(/((?:予想|問)\d+)\s+/g,'$1。').replace(/→/g,'、').replace(/[｜／]/g,'、').replace(/[「」『』●■□▶]/g,' ').trim();
+const yText=t=>t.replace(/\s+/g,' ').replace(/情報[IⅠ]/g,'情報いち').replace(/じょうほう[IⅠ]/g,'じょうほういち').replace(/(\d)\s*〜\s*(?=\d)/g,'$1から').replace(/((?:予想|よそう|問|もん)\d+)\s+/g,'$1。').replace(/→/g,'、').replace(/[｜／]/g,'、').replace(/[「」『』●■□▶]/g,' ').trim();
+const yKeep=new Set('分 分間 本 班 拍 歩 辺 版 回 個 階 件 冊 才 歳 色 章 節 席 週間 種 種類 進 点 通 時 時間 年 年度 年間 年代 月 日 日後 日目 人 人組 円 千 百 項 巻 桁 組 対 期'.split(' '));
+const yReg=new Set('行 枚 台 番 倍 列 秒 秒間 割 万 億 兆 条 号 位 文字 字 文 乗 度 問 画素 段階 番目 代'.split(' '));
+const yLab=/(?:[0-9０-９]-[0-9０-９]+|(?:^|[^ぁ-ん])(?:もん|ず|ひょう|よそう|かだい|ヒント|こう|じっしゅう|かつどう)[0-9０-９]+)\s*$/;
+const yYomi=(n,prev)=>{const p=n.parentElement;if(p.tagName!=='RUBY')return n.data;const r=p.querySelector('rt');if(!r||!r.textContent)return n.data;if(/[0-9０-９]\s*$/.test(prev)&&!/^[0-9０-９]/.test(n.data)){if(yLab.test(prev))return ' '+r.textContent;return yKeep.has(n.data)?n.data:(yReg.has(n.data)?'':' ')+r.textContent}return r.textContent};
 const yParts=el=>{const L=[];const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.data.trim()||n.parentElement.closest('rt,rp,svg,button,textarea,select,script,style,.sr,[hidden]'))continue;
-  const b=yBlock(n);if(!b.getClientRects().length)continue;const l=L[L.length-1];const t=n.data+(n.parentElement.closest('.mk')?'、':'');if(l&&l.b===b)l.t+=t;else L.push({b,t})}
+  const b=yBlock(n);if(!b.getClientRects().length)continue;const l=L[L.length-1];const t=yYomi(n,l&&l.b===b?l.t:'')+(n.parentElement.closest('.mk')?'、':'');if(l&&l.b===b)l.t+=t;else L.push({b,t})}
  const R=[];L.forEach(({b,t})=>{const g=/^H\d$/.test(b.tagName)?700:/^T[DH]$/.test(b.tagName)?300:b.matches('.ch,legend,li')?600:500;
   const ss=yText(t).split(/(?<=[。！？])/).flatMap(x=>{if(x.length<=60)return[x];const o=[];let c='';x.split(/(?<=、)/).forEach(k=>{if(c&&(c+k).length>45){o.push(c);c=''}c+=k});if(c)o.push(c);return o}).map(x=>x.trim()).filter(x=>/[^\s、。・（）]/.test(x));
   ss.forEach((x,i)=>R.push({b,x,g:i==ss.length-1?g:350}))});return R};
